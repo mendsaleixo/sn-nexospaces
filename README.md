@@ -34,9 +34,9 @@ Levantamento de requisitos · Práticas ITIL · Aplicação escopada · Source C
 | [Etapa 0](docs/etapa00.md) | Contexto do negócio, personas e requisitos | Concluída |
 | [Etapa 1](docs/etapa01.md) | Práticas ITIL aplicadas ao coworking e matriz de prioridade e SLA | Concluída |
 | [Etapa 2](docs/etapa02.md) | Aplicação escopada, idioma e papéis de acesso | Concluída |
-| [Etapa 3](docs/prints/espacos-importados.png) | Tabelas de espaços, reservas, incidentes de TI e chamados de facilities; conferência de conflito de horário na reserva, no formulário e no servidor | Em andamento |
+| [Etapa 3](docs/etapa03.md) | Tabelas de espaços, reservas, incidentes de TI e chamados de facilities; conferência de conflito de horário na reserva, no formulário e no servidor | Concluída |
 
-Clique no nome da etapa para ver o documento ou o print. Mais prints: [aviso de conflito no formulário](docs/prints/reserva-conflito.png) · [bloqueio no servidor, pela lista](docs/prints/reserva-bloqueio-servidor.png)
+Clique no nome da etapa para ver o passo a passo.
 
 Próximo passo: fechar o fluxo de reserva de sala, do pedido à confirmação.
 

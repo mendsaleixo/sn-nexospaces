@@ -1,36 +1,51 @@
-# NexoSpaces — Etapa 2: Fundação Técnica
+# Etapa 2: Fundação técnica
 
-> Continuação da Etapa 1 (arquitetura e mapeamento ITIL). Primeira etapa de build real — cria a base sobre a qual todas as etapas seguintes (3 a 7) são construídas. Sem isso pronto, nenhuma tabela, catálogo ou portal tem onde morar.
+## O que era esperado
 
-## Objetivo da Etapa
+Criar a base da aplicação na plataforma, antes de qualquer tabela:
 
-Criar o ambiente inicial da aplicação NexoSpaces na plataforma: escopo próprio, idioma, preferências e os perfis de acesso básicos — a infraestrutura mínima pra começar a modelar dados na Etapa 3.
-
-## O Que Será Criado
-
-- **Aplicação escopada:** `x_nexospaces`
-- **Plugin de tradução:** `I18N: Brazilian Portuguese Translations` ativado globalmente (é a única forma — pacote de idioma não é escopável, e não pode ser desinstalado depois). O que muda por público não é o plugin, é a preferência de idioma de cada perfil de usuário
-- **Preferências de usuário:** fuso horário e formato de data configurados pro contexto brasileiro; campo `Language` do meu perfil (admin) e dos técnicos de TI fica `English`; perfis de membro (portal) ficam `Portuguese`
-- **Roles próprias:**
-  - `nexospaces_admin` — acesso total à configuração da aplicação
-  - `nexospaces_user` — acesso operacional (Community Manager, TI, Facilities), sem poder de configuração
-
-## Decisões de Arquitetura
-
-- **Por que app escopada, não global:** isolamento de tabelas, roles e lógica dentro do próprio namespace — evita colisão com o que já existe na instância (inclusive o AuMiau) e deixa claro, pra quem for revisar o código, onde termina uma aplicação e começa a outra.
-- **Por que só 2 roles nesta etapa, não 5 (uma por persona):** a Etapa 0 mapeou 5 personas (Membro, Community Manager, Técnico de TI, Facilities, Diretoria), mas granularizar ACL por persona agora seria prematuro — a lógica de acesso fina (RNF03) só faz sentido depois que as tabelas existirem (Etapa 3) e o catálogo estiver de pé (Etapa 4). Por isso as 2 roles aqui são deliberadamente largas; o refinamento por persona é tratado explicitamente mais adiante (post de ACL por perfil, 26/10).
-- **Por que Update Set desde o dia 1, não só documentação depois:** cada etapa fecha com um Update Set nomeado, versionado no GitHub — é o que torna o histórico de commits do projeto uma prova de processo real, não só o resultado final.
-- **Por que o primeiro Update Set já se chama "ETAPA2", sem "ETAPA0" ou "ETAPA1" antes dele:** Etapas 0 e 1 foram levantamento de negócio e mapeamento ITIL — nenhuma configuração de plataforma aconteceu nelas, então não existe o que capturar num Update Set. A numeração pula de propósito, não por arquivo perdido; essa explicação também vive na Description do próprio Update Set na PDI, não só aqui.
-- **Por que o Studio fica em inglês, mas o Service Portal em pt-BR:** RNF02 (interface pt-BR) é pensado pro membro do coworking, não pra quem administra. O pacote de idioma (`I18N: Brazilian Portuguese Translations`) precisa ser ativado globalmente — não existe versão escopada dele. A separação de experiência não vem do plugin, vem de duas camadas: o campo `Language` de cada perfil de usuário (admin/TI = English, membros = Portuguese, controlando a tradução nativa da plataforma), e a tabela `sys_ui_message`, escopada em `x_nexospaces`, guardando as traduções dos textos que eu mesmo escrevo no portal (ex: o botão "Reservar Sala") — assim, se o app for exportado pra outra instância um dia, essas traduções próprias vão junto no pacote.
-
-## Critérios de Conclusão (Definition of Done)
-
-- Aplicação `x_nexospaces` criada e visível no Studio
-- Plugin de idioma pt-BR ativado (globalmente); perfis de admin/TI em `English`, perfis de membro em `Portuguese`; ao menos uma mensagem customizada traduzida via `sys_ui_message` no escopo `x_nexospaces`, testada no Service Portal (RNF02)
-- As duas roles criadas e testadas (login como cada uma, confirmando visibilidade correta)
-- Repositório GitHub recebendo commits direto do ServiceNow IDE
-- Primeiro Update Set fechado
+- uma aplicação escopada só do NexoSpaces;
+- os papéis de acesso iniciais;
+- a interface em português para os membros (RNF02);
+- o código versionado no GitHub desde o começo.
 
 ---
 
-**Próximo passo (Etapa 3):** com a fundação pronta, o modelo de dados entra — tabelas de Espaços e Reservas, e as tabelas estendidas de Task (Incidentes de TI, Chamados de Facilities) que vão sustentar a Etapa 4.
+## Como foi feito
+
+1. **Aplicação escopada.** Criada pelo App Engine Studio com o nome NexoSpaces. O escopo gerado pela instância é `x_1915295_nexosp_0`: o prefixo vem do PDI e é o mesmo em tudo o que a aplicação cria (tabelas, papéis, scripts).
+2. **Papéis.**
+   - `nexospaces_admin`: acesso total à aplicação;
+   - `nexospaces_user`: acesso de operação (Community Manager, TI e Facilities), sem poder de configuração.
+3. **Idioma.** O plugin de tradução pt-BR é da instância, não da aplicação: não existe versão escopada dele. O idioma de cada pessoa é escolhido no perfil do usuário: quem administra trabalha em inglês, e os membros, que vão usar o portal, ficam em português.
+4. **Versionamento.** A aplicação foi ligada ao repositório `sn-nexospaces` pelo Source Control. Cada etapa vira um ou mais commits, e a pasta `dc8f74a183a34b14568895d0deaad321` é a aplicação inteira, como o ServiceNow a grava.
+
+### Decisões
+
+- **Escopo próprio, e não global:** tabelas, papéis e scripts ficam isolados no espaço da aplicação. Nada colide com o que já existe na instância, e fica claro onde a aplicação começa e termina.
+- **Só dois papéis, largos de propósito:** a Etapa 0 mapeou cinco personas, mas o acesso por persona (RNF03) só faz sentido quando houver tabelas e catálogo. O refinamento fica para a etapa do catálogo.
+- **Source Control desde o começo:** o histórico de commits mostra o processo, não só o resultado.
+
+### Diferenças em relação ao plano
+
+- **Nome do escopo.** O plano falava em `x_nexospaces`; a instância gerou `x_1915295_nexosp_0`, com o prefixo do PDI. O nome é definido pela plataforma na criação.
+- **Update sets.** O plano previa um update set por etapa. Com o Source Control, o versionamento passou a ser pelos commits; o update set fica só para a versão fechada, no fim do projeto.
+- **Traduções do portal.** As mensagens próprias traduzidas (`sys_ui_message`) ficam para quando o portal existir: ainda não há texto de portal para traduzir.
+
+---
+
+## Testes
+
+| Verificação | Resultado |
+|---|---|
+| A aplicação abre no App Engine Studio | Sim, com as tabelas, formulários e segurança da aplicação |
+| Os dois papéis existem no escopo da aplicação | `nexospaces_admin` e `nexospaces_user` |
+| A aplicação instala a partir do GitHub | Sim: importada pelo Source Control em outro PDI em dezembro de 2026, sem erros |
+
+---
+
+## Prática
+
+![A aplicação no App Engine Studio](prints/etapa02-aplicacao.jpg)
+
+![Os papéis da aplicação](prints/etapa02-papeis.jpg)
